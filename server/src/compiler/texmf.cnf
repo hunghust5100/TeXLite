@@ -1,0 +1,5 @@
+% Sandboxed TeX configuration for TeXLite
+% Blocks reading/writing files outside the project directory and disables shell escape
+openin_any = p
+openout_any = p
+shell_escape = f

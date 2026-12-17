@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      CLIENT_DIST_DIR: /app/client/dist
+      ADMIN_KEY: ${ADMIN_KEY:-}
+      MAX_CLIENTS_PER_PROJECT: ${MAX_CLIENTS_PER_PROJECT:-10}
+      MAX_CONCURRENT_COMPILES: ${MAX_CONCURRENT_COMPILES:-1}
+      COMPILE_TIMEOUT_MS: ${COMPILE_TIMEOUT_MS:-45000}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      MAX_PROJECT_SIZE_MB: ${MAX_PROJECT_SIZE_MB:-200}
+    volumes:
+      - ./data:/data
+    expose:
+      - "3000"
+    mem_limit: 850m
+    memswap_limit: 2400m
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 128m
+
+volumes:
+  caddy_data:
+  caddy_config:
